@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Ludo Arena — Full-Stack SDLC Game Project</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-orb orb-red"></div>
+  <div class="bg-orb orb-blue"></div>
+  <div class="bg-orb orb-gold"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo"><i class="fa-solid fa-dice"></i></div>
+      <div>
+        <h1>Royal Ludo <span class="tag-pill">ARENA</span></h1>
+        <p>Classic Pachisi Strategy • 2–4 Players & Smart AI</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn-glass" id="rulesModalBtn"><i class="fa-solid fa-book-open"></i> Rules & Mechanics</button>
+      <button class="btn-glass" id="leaderboardBtn"><i class="fa-solid fa-trophy"></i> Leaderboard</button>
+      <button class="btn-glass" id="soundToggleBtn" title="Toggle Sound Effects"><i class="fa-solid fa-volume-high"></i></button>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- Setup Lobby Screen -->
+    <section class="lobby-card" id="lobbyScreen">
+      <div class="lobby-header">
+        <span class="badge-accent"><i class="fa-solid fa-crown"></i> SDLC Capstone Game Build</span>
+        <h2>Configure Your Ludo Match</h2>
+        <p>Select active players, choose Human vs. Smart AI bots, and enter player names.</p>
+      </div>
+
+      <div class="mode-selector">
+        <button class="mode-btn active" data-players="2">2 Players (1v1 Diagonal)</button>
+        <button class="mode-btn" data-players="3">3 Players</button>
+        <button class="mode-btn" data-players="4">4 Players (Classic Full Board)</button>
+      </div>
+
+      <div class="players-setup-grid" id="playersSetupGrid">
+        <!-- Injected dynamically -->
+      </div>
+
+      <div class="lobby-footer">
+        <button class="btn-primary-lg" id="startMatchBtn">
+          <i class="fa-solid fa-play"></i> Start Ludo Match
+        </button>
+      </div>
+    </section>
+
+    <!-- Active Game Arena -->
+    <section class="arena-layout hidden" id="gameArena">
+      <!-- Left Column: Player Cards & Controls -->
+      <aside class="side-panel">
+        <div class="panel-box turn-banner" id="turnBanner">
+          <div class="turn-dot" id="turnColorDot"></div>
+          <div>
+            <small>CURRENT TURN</small>
+            <h3 id="currentTurnName">Red Player</h3>
+          </div>
+          <span class="six-streak" id="sixStreakBadge" title="Consecutive Sixes">6s: 0/3</span>
+        </div>
+
+        <!-- 3D Animated Dice Controller -->
+        <div class="panel-box dice-station">
+          <div class="dice-stage" id="diceStage">
+            <div class="dice-cube" id="diceCube">
+              <div class="face face-1"><span class="pip"></span></div>
+              <div class="face face-2"><span class="pip"></span><span class="pip"></span></div>
+              <div class="face face-3"><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+              <div class="face face-4"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+              <div class="face face-5"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+              <div class="face face-6"><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip"></span></div>
+            </div>
+          </div>
+          <p class="dice-prompt" id="dicePrompt">Click Roll Dice or press Spacebar</p>
+          <button class="btn-roll" id="rollDiceBtn">
+            <i class="fa-solid fa-dice-d6"></i> Roll Dice
+          </button>
+        </div>
+
+        <!-- Player Scoreboard -->
+        <div class="panel-box">
+          <h4 class="panel-title"><i class="fa-solid fa-users"></i> Match Standings</h4>
+          <div class="standings-list" id="standingsList"></div>
+        </div>
+
+        <button class="btn-outline-full" id="quitMatchBtn">
+          <i class="fa-solid fa-arrow-left"></i> Back to Match Setup
+        </button>
+      </aside>
+
+      <!-- Center: 15x15 Interactive Ludo Board -->
+      <div class="board-wrapper">
+        <div class="ludo-board" id="ludoBoard">
+          <!-- 225 Grid Cells + Tokens rendered via JS -->
+        </div>
+      </div>
+
+      <!-- Right Column: Live Match Telemetry & Event Log -->
+      <aside class="side-panel">
+        <div class="panel-box log-box">
+          <h4 class="panel-title"><i class="fa-solid fa-bolt"></i> Live Match Feed</h4>
+          <ul class="event-log" id="eventLog"></ul>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Victory Podium Modal -->
+  <div class="modal-backdrop hidden" id="victoryModal">
+    <div class="modal-card victory-card">
+      <div class="trophy-glow"><i class="fa-solid fa-trophy"></i></div>
+      <h2 id="winnerHeading">Red Wins the Match!</h2>
+      <p id="winnerSubtext">All 4 tokens reached the Royal Home Triangle.</p>
+      <div class="podium-list" id="podiumList"></div>
+      <div class="modal-actions">
+        <button class="btn-primary-lg" id="playAgainBtn"><i class="fa-solid fa-rotate-right"></i> Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop hidden" id="rulesModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3><i class="fa-solid fa-book-open"></i> Official Ludo Rules & Mechanics</h3>
+        <button class="close-modal" data-close="rulesModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body rules-content">
+        <ul>
+          <li><strong>Starting a Token:</strong> Roll a <strong>6</strong> to deploy a token from your Home Yard onto your colored Start Star square.</li>
+          <li><strong>Bonus Rolls:</strong> Rolling a <strong>6</strong>, capturing an opponent's token, or bringing a token into the Home Triangle grants a bonus roll.</li>
+          <li><strong>Three-Six Rule:</strong> Rolling three consecutive 6s forfeits the third turn immediately.</li>
+          <li><strong>Safe Zones (Stars):</strong> Tokens resting on any of the 8 Star squares cannot be captured.</li>
+          <li><strong>Captures:</strong> Landing on an opponent's single token on a non-safe square sends it back to its Home Yard.</li>
+          <li><strong>Exact Home Entry:</strong> Tokens travel clockwise around the 52-square outer track, enter their 5-square Home Stretch, and require an exact roll to enter the Center Home Triangle.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHP Backend Leaderboard Modal -->
+  <div class="modal-backdrop hidden" id="leaderboardModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3><i class="fa-solid fa-trophy"></i> Hall of Fame (PHP Backend)</h3>
+        <button class="close-modal" data-close="leaderboardModal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="leaderboardContent" class="leaderboard-table-wrap">Loading match records...</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
